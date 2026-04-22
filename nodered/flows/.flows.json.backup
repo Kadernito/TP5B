@@ -1,0 +1,132 @@
+[
+    {
+        "id": "78dd300f573b4dd8",
+        "type": "tab",
+        "label": "Flux 1",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "c8398f5d1e90a4c1",
+        "type": "mqtt-broker",
+        "name": "mosquitto",
+        "broker": "mosquitto",
+        "port": 1883,
+        "clientid": "",
+        "autoConnect": true,
+        "usetls": false,
+        "protocolVersion": 4,
+        "keepalive": 60,
+        "cleansession": true,
+        "autoUnsubscribe": true,
+        "birthTopic": "",
+        "birthQos": "0",
+        "birthRetain": "false",
+        "birthPayload": "",
+        "birthMsg": {},
+        "closeTopic": "",
+        "closeQos": "0",
+        "closeRetain": "false",
+        "closePayload": "",
+        "closeMsg": {},
+        "willTopic": "",
+        "willQos": "0",
+        "willRetain": "false",
+        "willPayload": "",
+        "willMsg": {},
+        "userProps": "",
+        "sessionExpiry": ""
+    },
+    {
+        "id": "17baa977af873c4c",
+        "type": "influxdb",
+        "hostname": "127.0.0.1",
+        "port": 8086,
+        "protocol": "http",
+        "database": "database",
+        "name": "influxdb",
+        "usetls": false,
+        "tls": "",
+        "influxdbVersion": "2.0",
+        "url": "http://influxdb:8086",
+        "timeout": 10,
+        "rejectUnauthorized": true
+    },
+    {
+        "id": "b156ca4e9cb1f632",
+        "type": "mqtt in",
+        "z": "78dd300f573b4dd8",
+        "name": "MQTT Capteurs",
+        "topic": "ufhb/+/capteurs/#",
+        "qos": "1",
+        "datatype": "auto-detect",
+        "broker": "c8398f5d1e90a4c1",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 300,
+        "y": 280,
+        "wires": [
+            [
+                "c4c96b9f45a6a64a"
+            ]
+        ]
+    },
+    {
+        "id": "c4c96b9f45a6a64a",
+        "type": "function",
+        "z": "78dd300f573b4dd8",
+        "name": "function 1",
+        "func": "const topicParts = msg.topic.split('/');\nconst typeMesure = topicParts[topicParts.length - 1];\nconst login = topicParts[1];\nconst valeur = parseFloat(msg.payload);\nmsg.payload = [\n    {\n        measurement: typeMesure,\n        tags: {\n            capteur: login,\n            site: 'campus_ufhb',\n        },\n        fields: {\n            valeur: valeur,\n        },\n        timestamp: new Date(),\n    }\n];\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 600,
+        "y": 280,
+        "wires": [
+            [
+                "aa12c37ee4ba7088",
+                "89406d2f4c96ef33"
+            ]
+        ]
+    },
+    {
+        "id": "aa12c37ee4ba7088",
+        "type": "influxdb out",
+        "z": "78dd300f573b4dd8",
+        "influxdb": "17baa977af873c4c",
+        "name": "influxDB Capteurs",
+        "measurement": "",
+        "precision": "",
+        "retentionPolicy": "",
+        "database": "database",
+        "precisionV18FluxV20": "ms",
+        "retentionPolicyV18Flux": "",
+        "org": "ufhb",
+        "bucket": "capteurs_iot",
+        "x": 930,
+        "y": 280,
+        "wires": []
+    },
+    {
+        "id": "89406d2f4c96ef33",
+        "type": "debug",
+        "z": "78dd300f573b4dd8",
+        "name": "debug 1",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 600,
+        "y": 420,
+        "wires": []
+    }
+]
